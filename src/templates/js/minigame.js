@@ -22,7 +22,8 @@ let player = {
     block: 0,
     statusy: [],   
     złoto: 0,
-    przedmioty: [] 
+    przedmioty: [
+        { itemNumber: 101, nazwa: 'Złote Nasiono', ilosc: 1 }] 
 };
 
 // Template potworów (baza)
@@ -38,7 +39,7 @@ const allEnemies = [
         kolejkaAtakow: ['atak_slaby', 'atak_slaby', 'atak_slaby'], 
         currentIntentIndex: 0,
         statusy: [],
-        przedmioty: [] 
+        przedmioty: [1] 
     },
     {
         nazwa: 'Żuk Truskawnik',
@@ -77,7 +78,7 @@ const allEnemies = [
         kolejkaAtakow: ['atak_slaby', 'atak_mocny', 'atak_slaby'], 
         currentIntentIndex: 0,
         statusy: [],
-        przedmioty: []
+        przedmioty: [13]
     }
 ];
 
@@ -132,17 +133,15 @@ function initCardImage(card) {
 // Inicjalizacja obrazków dla talii startowej
 cards.forEach(initCardImage);
 
-// Nakładanie statusów zgodnie
+// Nakładanie statusów zgodnie z zasadami
 function applyStatus(target, statusType) {
     if (!statusType || statusType === 'brak') return;
     if (!target.statusy) target.statusy = [];
 
     if (statusType === 'bleed') {
-        // Stakuje się, trwa 1 turę (zadaje np. 2 obrażenia od każdego stacka)
         target.statusy.push({ type: 'bleed', damage: 2, duration: 1 });
         console.log(`Nałożono BLEED na ${target.nazwa || 'Gracza'}!`);
     } else if (statusType === 'confuse') {
-        // Nie stakuje się, trwa 2 rundy (odświeża czas jeśli już jest)
         const existing = target.statusy.find(s => s.type === 'confuse');
         if (existing) {
             existing.duration = 2;
@@ -151,7 +150,6 @@ function applyStatus(target, statusType) {
         }
         console.log(`Nałożono CONFUSE na ${target.nazwa || 'Gracza'}!`);
     } else if (statusType === 'blind') {
-        // Nie stakuje się, trwa 1 turę
         const existing = target.statusy.find(s => s.type === 'blind');
         if (existing) {
             existing.duration = 1;
@@ -160,7 +158,6 @@ function applyStatus(target, statusType) {
         }
         console.log(`Nałożono BLIND na ${target.nazwa || 'Gracza'}!`);
     } else if (statusType === 'stun') {
-        // Nie stakuje się, trwa 1 turę
         const existing = target.statusy.find(s => s.type === 'stun');
         if (existing) {
             existing.duration = 1;
@@ -179,7 +176,7 @@ function drawCards(amount = 1) {
             break;
         }
         if (cards.length === 0) {
-            if (discardPile.length === 0) break; // Brak jakichkolwiek kart
+            if (discardPile.length === 0) break;
             cards = discardPile;
             discardPile = [];
         }
@@ -192,7 +189,7 @@ function drawCards(amount = 1) {
         }
 
         drawnCard.x = canvas.width + 200;
-        drawnCard.y = canvas.height + 100;
+        drawnCard.y = canvas.height - cardHeight - 50; // ## POPRAWKA: Karta wjeżdża z prawej na właściwej wysokości, bez skoku z dołu
 
         availableCards.push(drawnCard);
     }
@@ -201,7 +198,7 @@ function drawCards(amount = 1) {
 
 // Funkcja kończąca turę: czyści rękę, dobiera określoną liczbę kart z talii (cards)
 function endTurnAndDraw(amount = 3) {
-    availableCards = []; // Czyszczenie aktualnej ręki
+    availableCards = [];
     drawCards(amount); 
 }
 
@@ -228,22 +225,25 @@ function executeEnemyTurn() {
 
         const enemy = enemies[enemyIndex];
 
+        // ## POPRAWKA: Zerowanie pancerza przeciwnika na początku jego tury (tak jak u gracza)
+        enemy.block = 0;
+
         // Krwawienie przed ruchem
         if (enemy.statusy && enemy.statusy.length > 0) {
             enemy.statusy.forEach(status => {
                 if (status.type === 'bleed') {
                     enemy.hp -= status.damage;
                     console.log(`${enemy.nazwa} otrzymuje ${status.damage} obrażeń od Krwawienia! (HP: ${enemy.hp})`);
-                    status.duration--; // Bleed trwa 1 turę, więc po zadaniu obrażeń się zużywa
+                    status.duration--;
                 }
             });
-            // Usuwamy zużyte stacki krwawienia
             enemy.statusy = enemy.statusy.filter(s => s.duration > 0);
         }
 
         // Sprawdzenie, czy wróg zginął od efektów statusu przed wykonaniem ruchu
         if (enemy.hp <= 0) {
             console.log(`${enemy.nazwa} ginie od efektów statusu przed wykonaniem ruchu!`);
+            rewardGoldForEnemy(targetEnemy);
             enemies.splice(enemyIndex, 1);
             updateEnemyPositions();
             setTimeout(processNextEnemy, 400);
@@ -254,7 +254,6 @@ function executeEnemyTurn() {
         const isStunned = enemy.statusy.some(s => s.type === 'stun');
         if (isStunned) {
             console.log(`${enemy.nazwa} jest OGŁUSZONY (Stun) i pomija swoją turę!`);
-            // Zmniejszamy czas trwania stuna
             enemy.statusy.forEach(s => { if (s.type === 'stun') s.duration--; });
             enemy.statusy = enemy.statusy.filter(s => s.duration > 0);
 
@@ -267,14 +266,12 @@ function executeEnemyTurn() {
         const attackKey = enemy.kolejkaAtakow[enemy.currentIntentIndex];
         const attackData = allAttacks[attackKey];
         
-        // Sprawdzamy pozostałe statusy aktywne na ten ruch
         const isBlinded = enemy.statusy.some(s => s.type === 'blind');
         const isConfused = enemy.statusy.some(s => s.type === 'confuse');
 
         // Oślepienie
         if (isBlinded && attackData.damage > 0) {
             console.log(`${enemy.nazwa} jest oślepiony i pudłuje!`);
-            // Lekki ruch na boki żeby pokazać pudło
             enemy.animOffsetX = -15;
             setTimeout(() => { enemy.animOffsetX = 0; }, 500);
         } else {
@@ -292,7 +289,7 @@ function executeEnemyTurn() {
 
             // Rozstrzygnięcie akcji
             if (attackData.damage > 0) {
-                let target = player; // Domyślnie bije gracza
+                let target = player;
 
                 // Dezorientacja
                 if (isConfused) {
@@ -303,7 +300,7 @@ function executeEnemyTurn() {
 
                 let finalDamage = attackData.damage;
 
-                // Obsługa pancerza celu (działa i dla gracza, i dla wrogów)
+                // Obsługa pancerza celu
                 if (target.block > 0) {
                     if (target.block >= finalDamage) {
                         target.block -= finalDamage;
@@ -327,14 +324,13 @@ function executeEnemyTurn() {
                         }
                     } else {
                         console.log(`${target.nazwa} traci ${finalDamage} HP od bratobójczego ognia! (HP: ${target.hp})`);
-                        // Jeśli zdezorientowany wróg zabił siebie lub innego wroga:
                         if (target.hp <= 0) {
                             console.log(`${target.nazwa} został pokonany w wyniku dezorientacji!`);
+                            rewardGoldForEnemy(targetEnemy);
                             const killedIdx = enemies.indexOf(target);
                             if (killedIdx !== -1) {
                                 enemies.splice(killedIdx, 1);
                                 updateEnemyPositions();
-                                // Korekta indeksu pętli, żeby nie pominąć kolejnego wroga po przesunięciu tablicy
                                 if (killedIdx <= enemyIndex) {
                                     enemyIndex--;
                                 }
@@ -343,7 +339,7 @@ function executeEnemyTurn() {
                     }
                 }
 
-                // Nałożenie statusu z ataku wroga (jeśli cel przeżył)
+                // Nałożenie statusu z ataku wroga
                 if (attackData.statusEffect && target.hp > 0) {
                     applyStatus(target, attackData.statusEffect);
                 }
@@ -354,7 +350,7 @@ function executeEnemyTurn() {
             }
         }
 
-        // 5. ZMNIEJSZENIE CZASU TRWANIA STATUSÓW NA KONIEC RUCHU WROGA (blind, confuse)
+        // Zmniejszenie czasu trwania statusów na koniec ruchu wroga
         if (enemy.statusy && enemy.statusy.length > 0) {
             enemy.statusy.forEach(s => {
                 if (s.type === 'blind' || s.type === 'confuse') {
@@ -364,7 +360,6 @@ function executeEnemyTurn() {
             enemy.statusy = enemy.statusy.filter(s => s.duration > 0);
         }
 
-        // Przesunięcie kolejki intencji (tylko jeśli wróg nie zabił sam siebie przez confuse)
         if (enemies.includes(enemy)) {
             enemy.currentIntentIndex = (enemy.currentIntentIndex + 1) % enemy.kolejkaAtakow.length;
         }
@@ -381,7 +376,6 @@ function finishEnemyTurnAndStartPlayer() {
     if (isGameOver) return;
     console.log("--- Tura przeciwników zakończona. Zaczyna się tura gracza ---");
 
-    // Obsługa statusów na graczu (np. bleed nałożony przez potwora)
     if (player.statusy && player.statusy.length > 0) {
         player.statusy.forEach(status => {
             if (status.type === 'bleed') {
@@ -399,11 +393,8 @@ function finishEnemyTurnAndStartPlayer() {
         }
     }
 
-    // Reset pancerza gracza na start nowej tury
     player.block = 0;
-    // Odnowienie energii gracza
     player.energia = player.maxEnergia;
-    // Dobranie nowej ręki kart
     endTurnAndDraw(3);
 }
 
@@ -423,11 +414,12 @@ function updateCardPositions() {
     });
 }
 
+// ## POPRAWKA: Wrogowie trzymają się swoich stałych slotów (0: środek, 1: lewo, 2: prawo) i nie przelatują przez ekran po śmierci innego wroga
 function updateEnemyPositions() {
     const slotsX = [650, 250, 1050];
-    enemies.forEach((enemy, index) => {
-        if (index < slotsX.length) {
-            enemy.targetX = slotsX[index];
+    enemies.forEach((enemy) => {
+        if (enemy.slotIndex !== undefined && enemy.slotIndex < slotsX.length) {
+            enemy.targetX = slotsX[enemy.slotIndex];
         }
     });
 }
@@ -464,10 +456,19 @@ function addCard(min = 0, max = allCards.length - 1) {
     initCardImage(newCard);
 
     newCard.x = canvas.width + 200;
-    newCard.y = canvas.height + 100;
+    newCard.y = canvas.height - cardHeight - 50; // ## POPRAWKA: Spójna wysokość wjazdu karty
     availableCards.push(newCard);
 
     updateCardPositions();
+}
+
+function rewardGoldForEnemy(enemy) {
+    const min = enemy.nagrodaMin || 0;
+    const max = enemy.nagrodaMax || 0;
+    const earnedGold = Math.floor(Math.random() * (max - min + 1)) + min;
+    
+    player.złoto += earnedGold;
+    console.log(`Pokonano ${enemy.nazwa}! Zdobyto ${earnedGold} złota. (Łącznie: ${player.złoto})`);
 }
 
 function spawnEnemy(index) {
@@ -475,9 +476,18 @@ function spawnEnemy(index) {
         console.log("Może być maksymalnie 3 przeciwników!");
         return;
     }
+    const slotsX = [650, 250, 1050];
+    const usedSlots = enemies.map(e => e.slotIndex);
+    let freeSlot = 0;
+    for (let i = 0; i < slotsX.length; i++) {
+        if (!usedSlots.includes(i)) {
+            freeSlot = i;
+            break;
+        }
+    }
 
     const template = allEnemies[index];
-    const newEnemy = { ...template, statusy: [] }; 
+    const newEnemy = { ...template, statusy: [], slotIndex: freeSlot }; 
     
     newEnemy.img = new Image();
     newEnemy.img.src = newEnemy.imgSrc;
@@ -485,10 +495,8 @@ function spawnEnemy(index) {
     newEnemy.img.onload = () => {
         newEnemy.isLoaded = true;
     };
-    const slotsX = [650, 250, 1050];
 
-    const currentCount = enemies.length;
-    newEnemy.targetX = slotsX[currentCount];
+    newEnemy.targetX = slotsX[freeSlot];
     newEnemy.targetY = 80;
 
     newEnemy.x = newEnemy.targetX;
@@ -502,7 +510,7 @@ function isInside(x, y, rectX, rectY, rectW, rectH) {
     return x >= rectX && x <= rectX + rectW && y >= rectY && y <= rectY + rectH;
 }
 
-// Zagrywanie karty z obsługą efektów statusu
+// Zagrywanie karty z obsługą efektów statusu i pancerza wroga
 function playCardToEnemy(cardIndex, enemyIndex) {
     const card = availableCards[cardIndex];
     const targetEnemy = enemies[enemyIndex];
@@ -516,15 +524,28 @@ function playCardToEnemy(cardIndex, enemyIndex) {
     // Opłacenie kosztu
     player.energia -= card.cost;
 
-    // Najpierw usuwamy zagraną kartę z ręki (ważne, jeśli karta ma efekt 'draw', żeby zrobić miejsce)
+    // Najpierw usuwamy zagraną kartę z ręki
     availableCards.splice(cardIndex, 1);
     discardPile.push(card);
     selectedCardIndex = null;
-
-    // Atak
     if (card.attack > 0) {
-        targetEnemy.hp -= card.attack;
-        console.log(`Zadano ${card.attack} obrażeń dla ${targetEnemy.nazwa}!`);
+        let finalDamage = card.attack;
+        if (targetEnemy.block > 0) {
+            if (targetEnemy.block >= finalDamage) {
+                targetEnemy.block -= finalDamage;
+                finalDamage = 0;
+                console.log(`Pancerz ${targetEnemy.nazwa} pochłonął atak! Pozostały blok: ${targetEnemy.block}`);
+            } else {
+                finalDamage -= targetEnemy.block;
+                targetEnemy.block = 0;
+                console.log(`Pancerz ${targetEnemy.nazwa} przebity! Obrażenia w HP: ${finalDamage}`);
+            }
+        }
+        
+        if (finalDamage > 0) {
+            targetEnemy.hp -= finalDamage;
+            console.log(`Zadano ${finalDamage} obrażeń dla ${targetEnemy.nazwa}!`);
+        }
     }
 
     // Tarcza
@@ -539,7 +560,6 @@ function playCardToEnemy(cardIndex, enemyIndex) {
             console.log("Efekt karty: Dobierz 1 kartę!");
             drawCards(1);
         } else if (targetEnemy.hp > 0) {
-            // Nakładamy status na wroga (tylko jeśli przeżył atak)
             applyStatus(targetEnemy, card.status);
         }
     }
@@ -547,6 +567,7 @@ function playCardToEnemy(cardIndex, enemyIndex) {
     // Sprawdzenie czy wróg zginął
     if (targetEnemy.hp <= 0) {
         console.log(`${targetEnemy.nazwa} został pokonany!`);
+        rewardGoldForEnemy(targetEnemy);
         enemies.splice(enemyIndex, 1);
         updateEnemyPositions();
     }
@@ -748,6 +769,40 @@ canvas.addEventListener('click', (e) => {
     }
 });
 
+async function sendRunDataToAPI(reason = 'game_over') {
+    // Pobieramy token JWT zapisany przy logowaniu (np. w localStorage)
+    const token = localStorage.getItem('jwt_token'); 
+
+    const payload = {
+        event: reason,
+        money: player.złoto,
+        items: player.przedmioty.map(item => ({
+            ItemNumber: item.itemNumber,
+            Quantity: item.ilosc
+        }))
+    };
+
+    console.log("Paczka JSON pod MongoDB:", JSON.stringify(payload, null, 2));
+    const apiUrl = 'http://localhost:3000/api/save-run-results';
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+            throw new Error(`Błąd HTTP: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("Zapisano w bazie MongoDB:", data);
+    } catch (error) {
+        console.warn("Błąd połączenia z API:", error.message);
+    }
+}
+
 // Podpięcie przycisków interfejsu - Testy
 document.getElementById('btn-draw')?.addEventListener('click', () => {
     nextTurn();
@@ -780,6 +835,10 @@ document.getElementById('btn-add-enemy')?.addEventListener('click', () => {
 
 document.getElementById('btn-heal')?.addEventListener('click', () => {
    player.hp = 20;
+});
+
+document.getElementById('btn-api')?.addEventListener('click', () => {
+    sendRunDataToAPI('manual_test');
 });
 
 draw();
