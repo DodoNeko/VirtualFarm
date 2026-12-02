@@ -41,6 +41,11 @@ app.get("/minigame/", (req, res) => {
         path.join(__dirname, "../src/templates/pages/minigame.html")
     );
 });
+app.get("/garden/", (req, res) => {
+    res.sendFile(
+        path.join(__dirname, "../src/templates/pages/garden.html")
+    );
+});
 
 app.use("/api", routes);
 
