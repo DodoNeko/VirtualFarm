@@ -13,6 +13,15 @@ logoutBtn.addEventListener("click", async (e) => {
     }
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('gardenNav').addEventListener('click', () => {
+        window.location = '/garden';
+    });
+    document.getElementById('journalNav').addEventListener('click', () => {
+        window.location = '/journal';
+    });
+});
+
 
 function handleAlert(alert, ok, message) {
     alert.classList.remove("d-none");

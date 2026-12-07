@@ -30,9 +30,9 @@ app.get("/", (req, res) => {
     );
 });
 
-app.get("/profile/", (req, res) => {
+app.get("/journal/", (req, res) => {
     res.sendFile(
-        path.join(__dirname, "../src/templates/pages/profile.html")
+        path.join(__dirname, "../src/templates/pages/journal.html")
     );
 });
 

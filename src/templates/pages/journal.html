@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VF - Garden</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../css/styles.css" rel="stylesheet">
+</head>
+
+<body class="gameBg user-select-none">
+    <nav class="navBar">
+        <div class="navLinks">
+            <span id="gardenNav" class="navItem goldHeader">Garden</span>
+            <span id="shopNav" class="navItem goldHeader">Shop</span>
+            <span id="workNav" class="navItem goldHeader">Work</span>
+            <span id="journalNav" class="navItem brownHeader">Journal</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <span id="logoutBtn" class="navItem logoutBtn">Logout</span>
+        </div>
+    </nav>
+
+    <main class="page-shell d-flex flex-column p-3 p-md-4">
+        <div class="row g-4 flex-grow-1">
+            <div class="col-12 col-lg-4 d-flex">
+                <section class="page-card flex-grow-1 text-center justify-content-around">
+                    <div>
+                    <h2 class="brownHeader mb-4">Dorotka</h2>
+                    <div class="d-flex flex-column text-center mb-4">
+                        <span><strong>Level: </strong><span id="myLvl">10</span></span>
+                        <span class="mb-3"><strong>Money: </strong><span id="myMoney">10 000</span> G</span>
+                        <br>
+                        <span><strong>Day: </strong><span id="myDay">12</span></span>
+                        <span><strong>Garden: </strong><span id="myGarden">10</span> plants</span>
+                        <span><strong>Plants known: </strong><span id="myKnowledge">10</span>/50</span>
+                        <span><strong>EXP: </strong><span id="myEXP">10000</span>/<span id="expToEarn">200000</span></span>
+                    </div>
+                    </div>
+                    <div>
+                    <h2 class="goldHeader">Rank: <span class="myRank">enthusiast</span></h2>
+                    <div class="rankCard">
+                        <h3 class="lightGoldHeader p-3">
+                            You're on a right track, keep going!
+                        </h3>
+                    </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-lg-8 d-flex">
+                <section class="page-card flex-grow-1 d-flex flex-column justify-content-between align-items-center">
+                    <div class="d-flex justify-content-between w-100">
+                        <button class="redBtn">prev</button>
+                        <h1 class="darkBrownHeader">3. Arrow Roots</h1>
+                        <button class="goldBtn">next</button>
+                    </div>
+                    <div>
+                        <div class="mb-5">
+                            Arrow roots is used for creating various types of oils in southern lands.
+                        </div>
+                        <div class="d-flex flex-column text-center">
+                            <span><strong>Soil: </strong><span id="plantSoil">sand</span></span>
+                            <span class="mb-4"><strong>Biome: </strong><span id="plantBiome">desert</span></span>
+                            <span><strong>Phases: </strong><span id="plantPhases">3->2->2</span> (days)</span>
+                            <span><strong>Watering: </strong><span id="plantWatering">3->2->2</span> (times per phase)</span>
+                            <span><strong>Stats: </strong><span id="plantStats">2d6+6</span></span>
+                        </div>
+                    </div>
+                    <div>
+                        <img class="fruitPrev" src="../images/harvest/Apple.png">
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/itemsDict.js"></script>
+    <script src="../js/plantsDict.js"></script>
+    <script src="../js/journal.js"></script>
+</body>
+
+</html>
