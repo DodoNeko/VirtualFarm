@@ -21,6 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initModal();
 });
 
+async function quickCare(event) {
+    const canBeCared = selectPlant(event);
+    if (canBeCared) {
+        carePlant();
+    }
+}
+
 async function nextDay() {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -68,8 +75,14 @@ async function updateList() {
                 first = false;
             }
             const _plant = _PLANTS.find(p => p.id == plant.plantNumber);
+            let icon = '';
+            if (plant.lastCaredAt == currentDay) {
+                icon = ' <i class="bi bi-heart-fill"></i>';
+                console.log('plant cared!');
+            }
+
             tr.innerHTML = `
-            <td>${_plant.name}</td>
+            <td>${_plant.name}${icon}</td>
             <td>${_BIOMES[plant.biomeNumber]}</td>
             <td>${_SOILS[plant.soilNumber]}</td>
             <td>${_PHASES[plant.phase]}</td>
@@ -79,6 +92,7 @@ async function updateList() {
             tr.dataset.plantid = plant._id;
             tr.classList.add('selectPlant');
             tr.addEventListener('click', selectPlant);
+            tr.addEventListener('dblclick', quickCare)
             plantList.appendChild(tr);
         });
         if (fetchedPlants.length > 0) {
@@ -134,7 +148,8 @@ function selectPlant(event) {
     tr.classList.add('selected');
 
     const plant = fetchedPlants.find(p => p._id == plantId);
-    showPlant(plant);
+    const canBeCared = showPlant(plant);
+    return canBeCared;
 }
 
 async function waterPlant() {
@@ -356,6 +371,7 @@ function showPlant(plant) {
     document.getElementById('caredSpan').textContent = plant.care;
     document.getElementById('lastWateredSpan').textContent = plant.lastWateredAt || '--';
     document.getElementById('lastCaredSpan').textContent = plant.lastCaredAt || '--';
+    let canBeCared = false;
 
     switch (indicateStatus(plant, _plant)) {
         case 'dead':
@@ -369,7 +385,7 @@ function showPlant(plant) {
             break;
         default:
             document.getElementById('plantActions').innerHTML = regularActions;
-
+            canBeCared = true;
             const waterBtn = document.getElementById('waterBtn');
             const careBtn = document.getElementById('careBtn');
 
@@ -378,9 +394,11 @@ function showPlant(plant) {
             }
             if (plant.lastCaredAt == currentDay) {
                 careBtn.disabled = true;
+                canBeCared = false;
             }
     }
     selectedPlant = fetchedPlants.findIndex(p => p._id == plant._id);
+    return canBeCared;
 }
 
 function indicateStatus(plant, _plant) {
