@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VF - Shop</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../css/styles.css" rel="stylesheet">
+</head>
+
+<body class="gameBg user-select-none">
+    <nav class="navBar">
+        <div class="navLinks">
+            <span id="gardenNav" class="navItem brownHeader">Garden</span>
+            <span id="shopNav" class="navItem goldHeader">Shop</span>
+            <span id="workNav" class="navItem goldHeader">Work</span>
+            <span id="journalNav" class="navItem goldHeader">Journal</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <span id="logoutBtn" class="navItem logoutBtn">Logout</span>
+        </div>
+    </nav>
+
+    <main class="page">
+        <div class="row g-4 p-3 p-md-4">
+            <!-- Lewa kolumna: Statystyki gracza, kategorie i tabela przedmiotów -->
+            <div class="col-12 col-lg-7 d-flex flex-column">
+                <div class="manageBox d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="goldHeader dayTitle">Gold: <span id="userGold">0</span></span>
+                        <span class="brownHeader dayTitle">Lvl: <span id="userLvl">1</span></span>
+                    </div>
+
+                    <div class="manageBoxActions d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <button id="prevCategoryBtn" class="goldBtn">Previous category</button>
+                        <span class="brownHeader dayTitle">Category: <span id="categoryTitle">All</span></span>
+                        <button id="nextCategoryBtn" class="redBtn">Next category</button>
+                    </div>
+
+                    <div class="plantTableContainer flex-grow-1">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Lvl</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shopTableBody">
+                                <!-- Wiersze generowane dynamicznie przez shop.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prawa kolumna: Podgląd wybranego przedmiotu i przycisk zakupu -->
+            <div class="col-12 col-lg-5 d-flex flex-column">
+                <div class="shopBox flex-grow-1 d-flex flex-column justify-content-between align-items-center text-center p-4">
+                    <div class="w-100">
+                        <h2 id="itemTitle" class="brownHeader mb-3">Select an item</h2>
+                        <p id="itemDescription" class="px-2">Click on an item from the list on the left to view its details.</p>
+                    </div>
+
+                    <div class="my-3 d-flex justify-content-center align-items-center">
+                        <img id="itemImage" src="" alt="Item preview" class="img-fluid" style="max-height: 180px; display: none;">
+                    </div>
+
+                    <div class="w-100 d-flex flex-column align-items-center gap-3">
+                        <span class="brownHeader dayTitle">Owned: <span id="itemOwned">0</span></span>
+                        <button id="buyItemBtn" class="redBtn px-5 py-2" disabled>
+                            Buy for <span id="itemPrice">0</span> G
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/itemsDict.js"></script>
+    <script src="../js/shop.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

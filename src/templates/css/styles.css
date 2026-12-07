@@ -322,6 +322,26 @@ a {
     border: 1px solid #dfcfc1;
 }
 
+/* ================= SHOP ELEMENTS ================= */
+
+.shopBox {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    border-radius: 28px;
+    background: radial-gradient(
+        circle at center,
+        #fffdf9 0%,
+        #f3ecdd 65%,
+        #e5d8bc 100%
+    );
+    padding: 16px;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
 /* ================= PLANT PREVIEW & STATS ================= */
 
 .plantBox {
