@@ -7,6 +7,8 @@ import routes from "./routes/index.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import minigameRoutes from "./routes/minigame.routes.js";
+
 dotenv.config();
 console.log(process.env.MONGO_URI);
 
@@ -48,5 +50,6 @@ app.get("/garden/", (req, res) => {
 });
 
 app.use("/api", routes);
+app.use("/api/minigame", minigameRoutes);
 
 export default app;

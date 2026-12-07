@@ -22,8 +22,7 @@ let player = {
     block: 0,
     statusy: [],   
     złoto: 0,
-    przedmioty: [
-        { itemNumber: 101, nazwa: 'Złote Nasiono', ilosc: 1 }] 
+    przedmioty: [] 
 };
 
 // Template potworów (baza)
@@ -771,7 +770,7 @@ canvas.addEventListener('click', (e) => {
 
 async function sendRunDataToAPI(reason = 'game_over') {
     // Pobieramy token JWT zapisany przy logowaniu (np. w localStorage)
-    const token = localStorage.getItem('jwt_token'); 
+    const token = localStorage.getItem('token'); 
 
     const payload = {
         event: reason,
@@ -785,7 +784,7 @@ async function sendRunDataToAPI(reason = 'game_over') {
     console.log("Paczka JSON pod MongoDB:", JSON.stringify(payload, null, 2));
     const apiUrl = 'http://localhost:3000/api/save-run-results';
     try {
-        const response = await fetch(apiUrl, {
+        const response = await fetch('/api/minigame/save-run', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -793,13 +792,16 @@ async function sendRunDataToAPI(reason = 'game_over') {
             },
             body: JSON.stringify(payload)
         });
-        if (!response.ok) {
-            throw new Error(`Błąd HTTP: ${response.status}`);
-        }
+
         const data = await response.json();
-        console.log("Zapisano w bazie MongoDB:", data);
+        
+        if (!response.ok) {
+            throw new Error(data.message || `Błąd HTTP: ${response.status}`);
+        }
+
+        console.log("Odpowiedź z serwera:", data);
     } catch (error) {
-        console.warn("Błąd połączenia z API:", error.message);
+        console.error("Błąd wysyłania do API:", error.message);
     }
 }
 
