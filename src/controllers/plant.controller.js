@@ -39,7 +39,7 @@ export const evolve = async (req, res) => {
 
 export const harvest = async (req, res) => {
     try {
-        const result = await plantService.harvest(req.body.exp, req.body.plantId, req.user.id);
+        const result = await plantService.harvest(req.body.exp, req.body.plantId, req.user.id, req.body.plantType);
         res.status(201).json(result);
     } catch (err) {
         res.status(400).json({

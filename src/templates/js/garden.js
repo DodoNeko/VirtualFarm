@@ -330,7 +330,8 @@ async function harvestPlant() {
         },
         body: JSON.stringify({
             exp: _plant.EXP,
-            plantId: plant._id
+            plantId: plant._id,
+            plantType: plant.plantNumber
         })
     });
 

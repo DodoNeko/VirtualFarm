@@ -1,5 +1,6 @@
 import Plant from "../models/Plant.js";
 import User from "../models/User.js";
+import Knowledge from "../models/Knowledge.js";
 import mongoose from "mongoose";
 
 export const create = async (data, userId) => {
@@ -59,14 +60,32 @@ export const evolve = async (success, plantId) => {
     }
 };
 
-export const harvest = async (exp, plantId, userId) => {
+export const harvest = async (exp, plantId, userId, plantType) => {
     const result = await User.updateOne(
         { _id: new mongoose.Types.ObjectId(userId) },
         { $inc: { exp: Number(exp) || 0 } }
     );
-
+    /*
     if (plantId) {
         await Plant.deleteOne({ _id: new mongoose.Types.ObjectId(plantId) });
+    }*/
+    
+    const plantKnown = await Knowledge.findOne(
+        {
+            userId: new mongoose.Types.ObjectId(userId),
+            plantNumber: plantType
+        }
+    );
+    console.log(plantKnown);
+
+    if (plantKnown == null) {
+        const knowledge = await Knowledge.create(
+            {
+                userId: new mongoose.Types.ObjectId(userId),
+                plantNumber: plantType
+            }
+        );
+        console.log(knowledge);
     }
 
     return {
