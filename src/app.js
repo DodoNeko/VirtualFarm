@@ -7,6 +7,8 @@ import routes from "./routes/index.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import shopRoutes from "./routes/shop.routes.js";
+
 dotenv.config();
 console.log(process.env.MONGO_URI);
 
@@ -42,6 +44,12 @@ app.get("/garden/", (req, res) => {
     );
 });
 
-app.use("/api", routes);
+app.get("/shop/", (req, res) => {
+    res.sendFile(
+        path.join(__dirname, "../src/templates/pages/shop.html")
+    );
+});
 
+app.use("/api", routes);
+app.use("/api/shop", shopRoutes);
 export default app;

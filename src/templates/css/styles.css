@@ -342,6 +342,26 @@ a {
     justify-content: space-between;
 }
 
+#shopTableBody tr {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+#shopTableBody tr.selected-row td {
+    background-color: #f3dfb9 !important;
+    font-weight: bold;
+}
+
+#shopTableBody tr.locked-row td {
+    background-color: #d6d3ce !important;
+    color: #8c8881 !important;
+}
+
+#shopTableBody tr.locked-row.selected-row td {
+    background-color: #c4c0ba !important;
+    color: #5c5954 !important;
+}
+
 /* ================= PLANT PREVIEW & STATS ================= */
 
 .plantBox {
